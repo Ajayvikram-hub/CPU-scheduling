@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>CPU Scheduling Algorithms Simulator | FCFS, SJF, Priority, Round Robin</title>
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Fonts: Inter for clean modern look -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f4f7fc;
+            color: #1e2a3e;
+            line-height: 1.5;
+            padding: 24px 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header & Navigation */
+        .header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1e3c72, #2b4f8c);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            color: #4a627a;
+            margin-top: 8px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 30px;
+            background: white;
+            padding: 12px 20px;
+            border-radius: 60px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            border: 1px solid #e2edf2;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: none;
+            padding: 10px 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #2c3e66;
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-btn i {
+            font-size: 1rem;
+        }
+
+        .nav-btn.active {
+            background: #1e4668;
+            color: white;
+            box-shadow: 0 6px 12px rgba(30,70,104,0.2);
+        }
+
+        .nav-btn:not(.active):hover {
+            background: #e9f0f5;
+            color: #0f2b3f;
+        }
+
+        /* Main grid layout */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 28px;
+            margin-bottom: 28px;
+        }
+
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            padding: 24px;
+            border: 1px solid #e2edf2;
+            transition: all 0.1s;
+        }
+
+        .full-width {
+            grid-column: span 2;
+        }
+
+        .card-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-left: 5px solid #2c7da0;
+            padding-left: 16px;
+            color: #1f3b4c;
+        }
+
+        .algorithm-explain {
+            background: #f0f6fa;
+            padding: 18px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+            border-left: 4px solid #2c7da0;
+        }
+
+        .input-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: flex-end;
+            margin-bottom: 20px;
+        }
+
+        .input-field {
+            flex: 1;
+            min-width: 100px;
+        }
+
+        .input-field label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #5b7a9a;
+            margin-bottom: 4px;
+        }
+
+        .input-field input, .input-field select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbdde6;
+            border-radius: 16px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            background: white;
+            transition: 0.2s;
+        }
+
+        .input-field input:focus {
+            outline: none;
+            border-color: #2c7da0;
+            box-shadow: 0 0 0 3px rgba(44,125,160,0.2);
+        }
+
+        button {
+            background: #2c7da0;
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: inherit;
+        }
+
+        button:hover {
+            background: #1f5e7a;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: #e2edf2;
+            color: #1f3b4c;
+        }
+        .btn-secondary:hover {
+            background: #cbdde6;
+        }
+
+        .process-table {
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        th, td {
+            padding: 12px 8px;
+            text-align: center;
+            border-bottom: 1px solid #e2edf2;
+        }
+
+        th {
+            background: #eef3f8;
+            font-weight: 600;
+        }
+
+        .gantt-container {
+            background: #f8fbfd;
+            padding: 16px;
+            border-radius: 24px;
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+
+        .gantt-row {
+            display: flex;
+            flex-wrap: nowrap;
+            min-width: 300px;
+        }
+
+        .gantt-block {
+            background: #61a5c2;
+            color: white;
+            padding: 10px 4px;
+            text-align: center;
+            font-size: 0.75rem;
+            border-right: 1px solid white;
+            flex-shrink: 0;
+        }
+
+        .metrics-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            margin-top: 20px;
+            justify-content: space-between;
+        }
+        .metric-card {
+            background: #f0f6fa;
+            border-radius: 20px;
+            padding: 12px 20px;
+            flex: 1;
+            text-align: center;
+        }
+        .metric-value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #1e4668;
+        }
+
+        hr {
+            margin: 20px 0;
+            border-color: #e2edf2;
+        }
+
+        @media (max-width: 800px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            .full-width {
+                grid-column: span 1;
+            }
+            .nav-btn {
+                padding: 6px 14px;
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1><i class="fas fa-microchip"></i> CPU Scheduling Simulator</h1>
+        <p>Interactive visualizations for FCFS, SJF (Non-preemptive), Priority (Non-preemptive), and Round Robin</p>
+    </div>
+
+    <div class="nav-tabs" id="navTabs">
+        <button class="nav-btn" data-algo="fcfs"><i class="fas fa-clock"></i> FCFS</button>
+        <button class="nav-btn" data-algo="sjf"><i class="fas fa-chart-line"></i> SJF</button>
+        <button class="nav-btn" data-algo="priority"><i class="fas fa-star"></i> Priority</button>
+        <button class="nav-btn" data-algo="rr"><i class="fas fa-sync-alt"></i> Round Robin</button>
+    </div>
+
+    <div class="dashboard-grid" id="mainGrid">
+        <!-- Left Column: Input & Controls -->
+        <div class="card" id="inputCard">
+            <div class="card-title"><i class="fas fa-edit"></i> <span id="algoTitle">First Come First Serve (FCFS)</span></div>
+            <div class="algorithm-explain" id="algorithmExplanation">
+                <strong>📘 Explanation:</strong> FCFS executes processes in order of arrival. Non-preemptive, simple but can cause convoy effect.
+            </div>
+            <div id="additionalConfig" style="margin-bottom: 12px;"></div>
+            <div class="input-group">
+                <div class="input-field"><label>Process ID</label><input type="text" id="procId" placeholder="P1" value="P1"></div>
+                <div class="input-field"><label>Arrival Time</label><input type="number" id="arrivalTime" value="0" step="any"></div>
+                <div class="input-field"><label>Burst Time</label><input type="number" id="burstTime" value="5" step="any"></div>
+                <div class="input-field" id="priorityField"><label>Priority</label><input type="number" id="priorityVal" value="1" step="any"></div>
+                <button id="addProcessBtn"><i class="fas fa-plus"></i> Add</button>
+            </div>
+            <div class="process-table">
+                <table id="processTable">
+                    <thead>
+                        <tr><th>PID</th><th>Arrival</th><th>Burst</th><th id="priorityHeader">Priority</th><th>Action</th></tr>
+                    </thead>
+                    <tbody id="processTableBody"></tbody>
+                </table>
+            </div>
+            <div style="display: flex; gap: 12px; margin-top: 8px;">
+                <button id="simulateBtn"><i class="fas fa-play"></i> Simulate Algorithm</button>
+                <button id="resetBtn" class="btn-secondary"><i class="fas fa-trash-alt"></i> Reset Processes</button>
+            </div>
+        </div>
+
+        <!-- Right Column: Results & Charts -->
+        <div class="card" id="resultsCard">
+            <div class="card-title"><i class="fas fa-chart-bar"></i> Simulation Results</div>
+            <div id="ganttView" class="gantt-container"><i>Click "Simulate" to see Gantt Chart</i></div>
+            <div class="process-table">
+                <table id="resultTable">
+                    <thead><tr><th>PID</th><th>AT</th><th>BT</th><th>CT</th><th>TAT</th><th>WT</th></tr></thead>
+                    <tbody id="resultTableBody"></tbody>
+                </table>
+            </div>
+            <div class="metrics-stats">
+                <div class="metric-card"><div class="metric-value" id="avgWT">0.00</div><div>Avg Waiting Time (ms)</div></div>
+                <div class="metric-card"><div class="metric-value" id="avgTAT">0.00</div><div>Avg Turnaround Time</div></div>
+                <div class="metric-card"><div class="metric-value" id="cpuUtil">0%</div><div>CPU Utilization</div></div>
+            </div>
+        </div>
+
+        <!-- Additional Analytics (optional full width) -->
+        <div class="card full-width" id="insightCard">
+            <div class="card-title"><i class="fas fa-chart-pie"></i> Algorithm Insights & Statistics</div>
+            <div id="insightStats">No simulation performed yet. Add processes and click Simulate.</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ---------- GLOBAL STATE ----------
+    let processes = [];      // each { id, arrival, burst, priority (numeric), originalBurst (for RR)}
+    let currentAlgorithm = "fcfs";   // fcfs, sjf, priority, rr
+    let rrQuantum = 2;                // default quantum
+
+    // Helper: refresh process table UI
+    function renderProcessTable() {
+        const tbody = document.getElementById('processTableBody');
+        tbody.innerHTML = '';
+        processes.forEach((p, idx) => {
+            const row = tbody.insertRow();
+            row.insertCell(0).innerText = p.id;
+            row.insertCell(1).innerText = p.arrival;
+            row.insertCell(2).innerText = p.burst;
+            row.insertCell(3).innerText = (currentAlgorithm === 'priority' || currentAlgorithm === 'rr') ? p.priority : '-';
+            const actionCell = row.insertCell(4);
+            const delBtn = document.createElement('button');
+            delBtn.innerHTML = '<i class="fas fa-trash"></i>';
+            delBtn.style.background = '#c94f4f';
+            delBtn.style.padding = '6px 10px';
+            delBtn.style.fontSize = '0.7rem';
+            delBtn.onclick = () => { processes.splice(idx,1); renderProcessTable(); };
+            actionCell.appendChild(delBtn);
+        });
+        if(processes.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">No processes added. Add some!</td></tr>';
+        }
+        // show/hide priority column based on algo
+        const priorityHeader = document.getElementById('priorityHeader');
+        if(currentAlgorithm === 'priority' || currentAlgorithm === 'rr') priorityHeader.style.display = 'table-cell';
+        else priorityHeader.style.display = 'none';
+        // adjust visibility of priority field in input row
+        const priorityFieldDiv = document.getElementById('priorityField');
+        if(currentAlgorithm === 'priority' || currentAlgorithm === 'rr') priorityFieldDiv.style.display = 'block';
+        else priorityFieldDiv.style.display = 'none';
+    }
+
+    // add process from inputs
+    function addProcessFromUI() {
+        let id = document.getElementById('procId').value.trim();
+        if(!id) id = `P${processes.length+1}`;
+        let arrival = parseFloat(document.getElementById('arrivalTime').value);
+        let burst = parseFloat(document.getElementById('burstTime').value);
+        let priority = 1;
+        if(currentAlgorithm === 'priority' || currentAlgorithm === 'rr') {
+            priority = parseInt(document.getElementById('priorityVal').value);
+            if(isNaN(priority)) priority = 1;
+        }
+        if(isNaN(arrival)) arrival = 0;
+        if(isNaN(burst) || burst <= 0) burst = 1;
+        processes.push({ id, arrival, burst, priority: priority, originalBurst: burst });
+        renderProcessTable();
+        // reset input defaults
+        document.getElementById('procId').value = `P${processes.length+1}`;
+        document.getElementById('arrivalTime').value = 0;
+        document.getElementById('burstTime').value = 5;
+        if(currentAlgorithm === 'priority' || currentAlgorithm === 'rr') document.getElementById('priorityVal').value = 1;
+    }
+
+    function resetProcesses() {
+        processes = [];
+        renderProcessTable();
+        clearResults();
+    }
+
+    function clearResults() {
+        document.getElementById('resultTableBody').innerHTML = '<tr><td colspan="6">—</td></tr>';
+        document.getElementById('ganttView').innerHTML = '<i>No simulation results yet.</i>';
+        document.getElementById('avgWT').innerText = '0.00';
+        document.getElementById('avgTAT').innerText = '0.00';
+        document.getElementById('cpuUtil').innerText = '0%';
+        document.getElementById('insightStats').innerHTML = 'No simulation performed yet. Add processes and click Simulate.';
+    }
+
+    // ---------- SCHEDULING ALGORITHMS (core logic) ----------
+    function simulateFCFS(procList) {
+        let sorted = [...procList].sort((a,b)=> a.arrival - b.arrival);
+        let timeline = [];
+        let currentTime = 0;
+        let results = [];
+        for(let p of sorted) {
+            let start = Math.max(currentTime, p.arrival);
+            let finish = start + p.burst;
+            timeline.push({ id: p.id, start, finish });
+            let tat = finish - p.arrival;
+            let wt = tat - p.burst;
+            results.push({ ...p, completion: finish, tat, wt });
+            currentTime = finish;
+        }
+        return { results, timeline };
+    }
+
+    function simulateSJF(procList) {  // non-preemptive
+        let remaining = procList.map(p => ({ ...p, remaining: p.burst }));
+        let results = [];
+        let timeline = [];
+        let currentTime = 0;
+        let completed = 0;
+        let n = remaining.length;
+        let finished = new Array(n).fill(false);
+        while(completed < n) {
+            let idx = -1;
+            let minBurst = Infinity;
+            for(let i=0;i<n;i++) {
+                if(!finished[i] && remaining[i].arrival <= currentTime && remaining[i].remaining < minBurst) {
+                    minBurst = remaining[i].remaining;
+                    idx = i;
+                }
+            }
+            if(idx === -1) {
+                // no process available, jump to next arrival
+                let nextArrival = Infinity;
+                for(let i=0;i<n;i++) if(!finished[i]) nextArrival = Math.min(nextArrival, remaining[i].arrival);
+                currentTime = nextArrival;
+                continue;
+            }
+            let p = remaining[idx];
+            let start = currentTime;
+            let finish = start + p.remaining;
+            timeline.push({ id: p.id, start, finish });
+            let tat = finish - p.arrival;
+            let wt = tat - p.burst;
+            results.push({ ...p, completion: finish, tat, wt });
+            currentTime = finish;
+            finished[idx] = true;
+            completed++;
+        }
+        return { results, timeline };
+    }
+
+    function simulatePriority(procList) { // non-preemptive, lower number = higher priority
+        let remaining = procList.map(p => ({ ...p, remaining: p.burst }));
+        let results = [];
+        let timeline = [];
+        let currentTime = 0;
+        let completed = 0;
+        let n = remaining.length;
+        let finished = new Array(n).fill(false);
+        while(completed < n) {
+            let idx = -1;
+            let bestPriority = Infinity;
+            for(let i=0;i<n;i++) {
+                if(!finished[i] && remaining[i].arrival <= currentTime && remaining[i].priority < bestPriority) {
+                    bestPriority = remaining[i].priority;
+                    idx = i;
+                }
+            }
+            if(idx === -1) {
+                let nextArrival = Infinity;
+                for(let i=0;i<n;i++) if(!finished[i]) nextArrival = Math.min(nextArrival, remaining[i].arrival);
+                currentTime = nextArrival;
+                continue;
+            }
+            let p = remaining[idx];
+            let start = currentTime;
+            let finish = start + p.remaining;
+            timeline.push({ id: p.id, start, finish });
+            let tat = finish - p.arrival;
+            let wt = tat - p.burst;
+            results.push({ ...p, completion: finish, tat, wt });
+            currentTime = finish;
+            finished[idx] = true;
+            completed++;
+        }
+        return { results, timeline };
+    }
+
+    function simulateRoundRobin(procList, quantum) {
+        let queue = [];
+        let remaining = procList.map(p => ({ ...p, remainingTime: p.burst, originalBurst: p.burst }));
+        // sort by arrival
+        remaining.sort((a,b)=> a.arrival - b.arrival);
+        let timeline = [];
+        let resultsMap = new Map();
+        let currentTime = 0;
+        let idx = 0;
+        let n = remaining.length;
+        let completed = 0;
+        let lastProcess = null;
+        while(completed < n) {
+            // add all processes that have arrived by currentTime
+            while(idx < n && remaining[idx].arrival <= currentTime) {
+                queue.push(remaining[idx]);
+                idx++;
+            }
+            if(queue.length === 0 && idx < n) {
+                currentTime = remaining[idx].arrival;
+                continue;
+            }
+            if(queue.length === 0) break;
+            let proc = queue.shift();
+            let execTime = Math.min(quantum, proc.remainingTime);
+            let start = currentTime;
+            let finish = start + execTime;
+            timeline.push({ id: proc.id, start, finish });
+            currentTime = finish;
+            proc.remainingTime -= execTime;
+            // add new arrivals during this execution
+            while(idx < n && remaining[idx].arrival <= currentTime) {
+                queue.push(remaining[idx]);
+                idx++;
+            }
+            if(proc.remainingTime > 0) {
+                queue.push(proc);
+            } else {
+                completed++;
+                let tat = currentTime - proc.arrival;
+                let wt = tat - proc.originalBurst;
+                resultsMap.set(proc.id, { ...proc, completion: currentTime, tat, wt });
+            }
+        }
+        let results = [];
+        for(let p of remaining) {
+            let res = resultsMap.get(p.id);
+            if(res) results.push(res);
+            else { // fallback
+                results.push({ ...p, completion: currentTime, tat: currentTime - p.arrival, wt: (currentTime - p.arrival) - p.burst });
+            }
+        }
+        return { results, timeline };
+    }
+
+    // main simulation dispatcher
+    function runSimulation() {
+        if(processes.length === 0) {
+            alert("Please add at least one process.");
+            return;
+        }
+        let algo = currentAlgorithm;
+        let simOutput;
+        if(algo === 'fcfs') simOutput = simulateFCFS(processes);
+        else if(algo === 'sjf') simOutput = simulateSJF(processes);
+        else if(algo === 'priority') simOutput = simulatePriority(processes);
+        else { // round robin
+            let quantum = rrQuantum;
+            let qInput = prompt("Enter Time Quantum for Round Robin (default 2 ms):", rrQuantum);
+            if(qInput !== null && !isNaN(parseFloat(qInput))) quantum = parseFloat(qInput);
+            rrQuantum = quantum;
+            simOutput = simulateRoundRobin(processes, quantum);
+        }
+        const { results, timeline } = simOutput;
+        displayResults(results, timeline);
+        displayAdvancedStats(results, timeline);
+    }
+
+    function displayResults(results, timeline) {
+        // result table
+        const tbody = document.getElementById('resultTableBody');
+        tbody.innerHTML = '';
+        let totalWT = 0, totalTAT = 0;
+        for(let r of results) {
+            totalWT += r.wt;
+            totalTAT += r.tat;
+            const row = tbody.insertRow();
+            row.insertCell(0).innerText = r.id;
+            row.insertCell(1).innerText = r.arrival;
+            row.insertCell(2).innerText = r.burst;
+            row.insertCell(3).innerText = r.completion;
+            row.insertCell(4).innerText = r.tat.toFixed(2);
+            row.insertCell(5).innerText = r.wt.toFixed(2);
+        }
+        let avgWT = totalWT/results.length;
+        let avgTAT = totalTAT/results.length;
+        document.getElementById('avgWT').innerText = avgWT.toFixed(2);
+        document.getElementById('avgTAT').innerText = avgTAT.toFixed(2);
+        let lastCompletion = Math.max(...results.map(r=>r.completion),0);
+        let totalBurst = processes.reduce((sum,p)=> sum + p.burst,0);
+        let cpuUtil = (totalBurst / lastCompletion)*100;
+        if(!isFinite(cpuUtil)) cpuUtil = 0;
+        document.getElementById('cpuUtil').innerText = cpuUtil.toFixed(1)+"%";
+
+        // Gantt chart rendering
+        const ganttDiv = document.getElementById('ganttView');
+        ganttDiv.innerHTML = '<strong>📊 Gantt Chart</strong><div class="gantt-row" style="margin-top:12px;"></div>';
+        const rowDiv = ganttDiv.querySelector('.gantt-row');
+        if(timeline.length === 0) rowDiv.innerHTML = '<i>No timeline</i>';
+        else {
+            let minStart = Math.min(...timeline.map(t=>t.start));
+            let maxFinish = Math.max(...timeline.map(t=>t.finish));
+            let totalSpan = maxFinish - minStart;
+            rowDiv.style.display = 'flex';
+            timeline.forEach(seg => {
+                let widthPercent = ((seg.finish - seg.start) / totalSpan) * 100;
+                if(totalSpan===0) widthPercent=20;
+                const block = document.createElement('div');
+                block.className = 'gantt-block';
+                block.style.width = `max(4%, ${widthPercent}%)`;
+                block.style.background = `hsl(${(parseInt(seg.id.slice(1)) * 40) % 360}, 60%, 55%)`;
+                block.innerHTML = `${seg.id}<br>${seg.start.toFixed(1)}-${seg.finish.toFixed(1)}`;
+                block.title = `${seg.id} from ${seg.start} to ${seg.finish}`;
+                rowDiv.appendChild(block);
+            });
+        }
+    }
+
+    function displayAdvancedStats(results, timeline) {
+        let totalWT = results.reduce((s,r)=> s + r.wt,0);
+        let totalTAT = results.reduce((s,r)=> s + r.tat,0);
+        let avgWT = totalWT/results.length;
+        let avgTAT = totalTAT/results.length;
+        let wtValues = results.map(r=>r.wt);
+        let tatValues = results.map(r=>r.tat);
+        let minWT = Math.min(...wtValues,0);
+        let maxWT = Math.max(...wtValues,0);
+        let minTAT = Math.min(...tatValues,0);
+        let maxTAT = Math.max(...tatValues,0);
+        let contextSwitches = timeline.length;
+        let throughput = results.length / (Math.max(...results.map(r=>r.completion),0.001));
+        let algoName = {fcfs:'FCFS', sjf:'SJF (Non-preemptive)', priority:'Priority (Non-preemptive)', rr:`Round Robin (Q=${rrQuantum})`}[currentAlgorithm];
+        let insightHtml = `
+            <div style="display:flex; flex-wrap:wrap; gap:16px;">
+                <div style="flex:1; min-width:180px;"><strong>Algorithm:</strong> ${algoName}<br>
+                <strong>Context Switches:</strong> ${contextSwitches}<br>
+                <strong>Throughput:</strong> ${throughput.toFixed(3)} processes/unit<br>
+                <strong>Avg Waiting Time:</strong> ${avgWT.toFixed(2)} ms</div>
+                <div style="flex:1; min-width:180px;"><strong>Waiting Time Stats:</strong><br>
+                Min: ${minWT.toFixed(2)} | Max: ${maxWT.toFixed(2)}<br>
+                <strong>Turnaround Stats:</strong><br> Min: ${minTAT.toFixed(2)} | Max: ${maxTAT.toFixed(2)}<br>
+                <strong>Total Burst Sum:</strong> ${processes.reduce((s,p)=>s+p.burst,0)}</div>
+                <div style="flex:1;"><strong>⚙️ Insight:</strong> ${algoName} scheduling ${
+                    currentAlgorithm==='fcfs'?'simple first-come, may cause convoy effect.':
+                    currentAlgorithm==='sjf'?'optimal avg waiting time but may starve long jobs.':
+                    currentAlgorithm==='priority'?'based on priority number (lower higher priority). Starvation possible.':
+                    `Round Robin ensures responsiveness with quantum=${rrQuantum}.`
+                }</div>
+            </div>
+        `;
+        document.getElementById('insightStats').innerHTML = insightHtml;
+    }
+
+    // UI: change algorithm
+    function setAlgorithm(algo) {
+        currentAlgorithm = algo;
+        // update UI active tab
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            if(btn.dataset.algo === algo) btn.classList.add('active');
+            else btn.classList.remove('active');
+        });
+        let title = '', explanation = '';
+        if(algo === 'fcfs') { title='First Come First Serve (FCFS)'; explanation='<strong>📘 FCFS:</strong> Processes executed in order of arrival. Non-preemptive, simple but average waiting time can be high.'; }
+        else if(algo === 'sjf') { title='Shortest Job First (SJF Non-preemptive)'; explanation='<strong>📘 SJF:</strong> Selects process with smallest burst time among available. Minimizes average waiting time but may cause starvation.'; }
+        else if(algo === 'priority') { title='Priority Scheduling (Non-preemptive)'; explanation='<strong>📘 Priority:</strong> Each process has priority number (lower = higher priority). Can cause starvation (aging can help).'; }
+        else { title='Round Robin (RR)'; explanation=`<strong>📘 Round Robin:</strong> Each process gets a fixed time quantum (${rrQuantum} ms). Preemptive, fair, good for time-sharing.`; }
+        document.getElementById('algoTitle').innerHTML = title;
+        document.getElementById('algorithmExplanation').innerHTML = explanation;
+        renderProcessTable();
+        clearResults();
+    }
+
+    // Event listeners
+    document.getElementById('addProcessBtn').addEventListener('click', addProcessFromUI);
+    document.getElementById('resetBtn').addEventListener('click', resetProcesses);
+    document.getElementById('simulateBtn').addEventListener('click', runSimulation);
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            setAlgorithm(btn.dataset.algo);
+        });
+    });
+
+    // initial render
+    setAlgorithm('fcfs');
+    renderProcessTable();
+</script>
+</body>
+</html>
